@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>工程師消消樂大挑戰 - 豪華特效版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       1. 設計系統與主題配色 (呼應圖片薄荷綠＋安全橘＋藍眼鏡)
+       ========================================= */
+    :root {
+      --bg-mint: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 45%, #E0F2FE 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --border-mint: #6EE7B7;
+      --safety-orange: #F97316;
+      --safety-orange-dark: #C2410C;
+      --helmet-blue: #2563EB;
+      --neon-yellow: #D9F99D;
+      --text-main: #064E3B;
+      --text-muted: #047857;
+      --shadow-card: 0 14px 36px rgba(6, 78, 59, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background: var(--bg-mint);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    .app-layout {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .app-layout {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+        padding-top: 8px;
+      }
+    }
+
+    .panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 3px solid var(--border-mint);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =========================================
+       2. 頂部工程師角色狀態列與分數板
+       ========================================= */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mascot-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mascot-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 35%, #ECFDF5, #A7F3D0);
+      border: 2.5px solid #10B981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mascot-avatar.cheer {
+      animation: mascotCheer 0.55s ease;
+    }
+
+    @keyframes mascotCheer {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.16) rotate(-8deg); }
+      65% { transform: scale(1.12) rotate(8deg); }
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .speech-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #FCD34D;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 2px solid #6EE7B7;
+      background: #ECFDF5;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #34D399;
+      transition: transform 0.12s;
+    }
+
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    /* 數據儀表板 */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-box {
+      background: #ECFDF5;
+      border: 2px solid #A7F3D0;
+      border-radius: 16px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hud-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .hud-val.orange { color: var(--safety-orange); }
+    .hud-val.blue { color: var(--helmet-blue); }
+
+    /* =========================================
+       3. 8x8 消消樂棋盤與豪華特效層
+       ========================================= */
+    .board-container {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #065F46, #047857);
+      border-radius: 22px;
+      padding: 8px;
+      border: 4px solid #10B981;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(6, 78, 59, 0.22);
+      touch-action: none;
+    }
+
+    .board-container.shake {
+      animation: boardShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    .grid-board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.35rem, 4.8vw, 1.95rem);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s;
+      box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.55), 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* 六種工程主題寶石配色 */
+    .tile[data-type="0"] { background: linear-gradient(145deg, #FEF08A, #F59E0B); } /* 安全帽 */
+    .tile[data-type="1"] { background: linear-gradient(145deg, #FED7AA, #EA580C); } /* 反光錐 */
+    .tile[data-type="2"] { background: linear-gradient(145deg, #BAE6FD, #0284C7); } /* 藍圖 */
+    .tile[data-type="3"] { background: linear-gradient(145deg, #E2E8F0, #64748B); } /* 板手 */
+    .tile[data-type="4"] { background: linear-gradient(145deg, #FEF9C3, #EAB308); } /* 頭燈閃電 */
+    .tile[data-type="5"] { background: linear-gradient(145deg, #A7F3D0, #059669); } /* 測量儀 */
+
+    .tile.selected {
+      transform: scale(1.13);
+      z-index: 10;
+      box-shadow: 0 0 0 3.5px #FFFFFF, 0 0 18px #FDE047;
+    }
+
+    .tile.hint {
+      animation: hintPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12) rotate(6deg); box-shadow: 0 0 14px #FFF; }
+    }
+
+    .tile.matching {
+      animation: tilePopOut 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes tilePopOut {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.28) rotate(12deg); filter: brightness(1.5); }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .tile.dropping {
+      animation: tileDropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tileDropIn {
+      0% { transform: translateY(-28px) scale(0.85); opacity: 0.4; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* 豪華粒子特效 Canvas 覆蓋層 */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* 浮動連擊與得分文字 */
+    .float-popup {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: #FEF08A;
+      text-shadow: 0 2px 0 #9A3412, 0 0 12px rgba(249, 115, 22, 0.9);
+      pointer-events: none;
+      z-index: 25;
+      transform: translate(-50%, -50%);
+      animation: floatScore 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes floatScore {
+      0% { opacity: 0; transform: translate(-50%, -10%) scale(0.6); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -135%) scale(1); }
+    }
+
+    /* 底部道具按鈕列 */
+    .tools-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .tool-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .tool-btn:active { transform: translateY(3px); }
+    .btn-hint { background: linear-gradient(180deg, #3B82F6, #1D4ED8); box-shadow: 0 4px 0 #1E3A8A; }
+    .btn-shuffle { background: linear-gradient(180deg, #F97316, #EA580C); box-shadow: 0 4px 0 #9A3412; }
+    .btn-new { background: linear-gradient(180deg, #10B981, #059669); box-shadow: 0 4px 0 #065F46; }
+
+    /* =========================================
+       4. 右側欄：工程成就紀錄與一鍵分享圖卡
+       ========================================= */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      background: #D1FAE5;
+      color: #065F46;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #6EE7B7;
+    }
+
+    .best-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .best-card {
+      background: #F0FDF4;
+      border: 2px solid #A7F3D0;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .best-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .best-card strong {
+      font-size: 1.3rem;
+      color: var(--safety-orange);
+      font-weight: 900;
+    }
+
+    .record-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .record-list::-webkit-scrollbar { width: 6px; }
+    .record-list::-webkit-scrollbar-thumb { background: #6EE7B7; border-radius: 999px; }
+
+    .record-item {
+      background: #ECFDF5;
+      border-left: 4px solid var(--safety-orange);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .record-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .share-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #F97316 0%, #EA580C 50%, #2563EB 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #9A3412, 0 12px 24px rgba(249, 115, 22, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .share-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #9A3412;
+    }
+
+    /* =========================================
+       5. 結算與分享圖卡彈窗
+       ========================================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 78, 59, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-mask.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border: 4px solid #34D399;
+      border-radius: 28px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-preview {
+      width: 100%;
+      max-height: 56vh;
+      object-fit: contain;
+      border-radius: 18px;
+      border: 2px solid #A7F3D0;
+      margin: 12px 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .m-btn {
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .m-btn-orange { background: #F97316; color: #fff; box-shadow: 0 4px 0 #9A3412; }
+    .m-btn-green { background: #10B981; color: #fff; box-shadow: 0 4px 0 #065F46; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #064E3B;
+      color: #FEF08A;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <main class="app-layout">
+    <!-- 左側主遊戲區 -->
+    <section class="panel">
+      <div class="header-bar">
+        <div class="mascot-box">
+          <!-- 呼應照片：白安全帽頭燈＋藍框眼鏡＋橘色反光背心工程師 SVG -->
+          <div class="mascot-avatar" id="mascot-avatar">
+            <svg viewBox="0 0 100 100" width="48" height="48">
+              <!-- 馬尾 -->
+              <path d="M 76 58 Q 92 60 88 76 Q 80 74 74 66 Z" fill="#6D3B24" />
+              <!-- 臉部 -->
+              <circle cx="50" cy="54" r="24" fill="#FDE2CE" />
+              <!-- 瀏海 -->
+              <path d="M 26 48 Q 36 32 52 42 Q 64 32 74 48 Q 62 40 50 44 Q 38 40 26 48 Z" fill="#6D3B24" />
+              <!-- 白色安全帽 -->
+              <path d="M 22 44 C 22 20, 78 20, 78 44 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+              <rect x="18" y="41" width="64" height="5" rx="2.5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" />
+              <!-- 頭燈 -->
+              <rect x="41" y="23" width="18" height="15" rx="4" fill="#334155" />
+              <circle cx="50" cy="30.5" r="5.5" fill="#FEF08A" />
+              <!-- 藍色粗框眼鏡 -->
+              <rect x="29" y="47" width="18" height="14" rx="4" fill="rgba(255,255,255,0.4)" stroke="#2563EB" stroke-width="3" />
+              <rect x="53" y="47" width="18" height="14" rx="4" fill="rgba(255,255,255,0.4)" stroke="#2563EB" stroke-width="3" />
+              <line x1="47" y1="53" x2="53" y2="53" stroke="#2563EB" stroke-width="3" />
+              <!-- 星星大眼 -->
+              <circle cx="38" cy="54" r="4" fill="#1D4ED8" />
+              <circle cx="36.5" cy="52.5" r="1.4" fill="#FFF" />
+              <circle cx="62" cy="54" r="4" fill="#1D4ED8" />
+              <circle cx="60.5" cy="52.5" r="1.4" fill="#FFF" />
+              <!-- 開心微笑 -->
+              <path d="M 45 64 Q 50 70 55 64 Z" fill="#F43F5E" />
+              <!-- 橘色反光背心 -->
+              <path d="M 28 78 L 72 78 L 76 96 L 24 96 Z" fill="#F97316" />
+              <rect x="26" y="86" width="48" height="4" fill="#D9F99D" />
+            </svg>
+          </div>
+          <div class="title-group">
+            <h1>工程師消消樂大挑戰</h1>
+            <div class="speech-tag" id="mascot-speech">頭燈開啟！準備好消除方塊了嗎？✨</div>
+          </div>
+        </div>
+
+        <div class="top-btns">
+          <button class="icon-btn" id="sound-btn" title="音效開關">🔊</button>
+        </div>
+      </div>
+
+      <!-- 分數、步數、連擊數 -->
+      <div class="hud-grid">
+        <div class="hud-box">
+          <div class="hud-label">🏆 目前總分</div>
+          <div class="hud-val orange" id="score-val">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">⚡ 剩餘步數</div>
+          <div class="hud-val blue" id="moves-val">25</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">🔥 最高連擊</div>
+          <div class="hud-val" id="combo-val">0x</div>
+        </div>
+      </div>
+
+      <!-- 8x8 遊戲棋盤＋粒子畫布 -->
+      <div class="board-container" id="board-container">
+        <div class="grid-board" id="grid-board"></div>
+        <canvas id="fx-canvas"></canvas>
+      </div>
+
+      <!-- 操作工具列 -->
+      <div class="tools-row">
+        <button class="tool-btn btn-hint" id="hint-btn">💡 頭燈提示</button>
+        <button class="tool-btn btn-shuffle" id="shuffle-btn">🔄 重新洗牌</button>
+        <button class="tool-btn btn-new" id="new-game-btn">🆕 新開一局</button>
+      </div>
+    </section>
+
+    <!-- 右側紀錄與一鍵分享成就圖卡 -->
+    <aside class="side-col">
+      <section class="panel">
+        <div class="sec-head">
+          <span>📊 工程師榮譽戰績</span>
+          <span class="pill" id="rank-badge">見習工程師</span>
+        </div>
+        <div class="best-stats">
+          <div class="best-card">
+            <span>歷史最高分</span>
+            <strong id="best-score-val">0</strong>
+          </div>
+          <div class="best-card">
+            <span>累計消除方塊</span>
+            <strong id="total-cleared-val">0</strong>
+          </div>
+        </div>
+        <div class="sec-head" style="margin-top: 6px; font-size: 0.96rem;">
+          <span>📜 最近挑戰紀錄</span>
+          <span class="pill" id="games-count-pill">0 場</span>
+        </div>
+        <div class="record-list" id="record-list"></div>
+      </section>
+
+      <button class="share-btn" id="share-card-btn">
+        📸 一鍵生成工程師成就圖卡
+      </button>
+    </aside>
+  </main>
+
+  <!-- 成就圖卡預覽彈窗 -->
+  <div class="modal-mask" id="share-modal">
+    <div class="modal-card">
+      <h3 style="font-size: 1.25rem; font-weight: 900;">🎉 工程師消消樂成就圖卡</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">儲存或分享你的高分與連擊紀錄！</p>
+      <img id="card-preview-img" class="card-preview" alt="成就圖卡預覽" />
+      <canvas id="share-canvas" width="720" height="940" style="display: none;"></canvas>
+      <div class="modal-actions">
+        <button class="m-btn m-btn-orange" id="download-btn">⬇️ 下載圖卡</button>
+        <button class="m-btn m-btn-green" id="native-share-btn">📤 立即分享</button>
+      </div>
+      <button class="m-btn" id="close-modal-btn" style="width: 100%; margin-top: 8px; background: transparent; color: var(--text-muted);">繼續遊戲</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * =========================================================
+     * 1. Web Audio API 互動音效引擎 (支援連擊音階爬升)
+     * =========================================================
+     */
+    class MatchSoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      tone(freq, type = 'sine', dur = 0.14, delay = 0, vol = 0.18) {
+        if (!this.enabled) return;
+        this.unlock();
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t + dur * 0.7);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      select() { this.tone(540, 'sine', 0.08, 0, 0.14); }
+      swap() { this.tone(420, 'triangle', 0.1, 0, 0.15); }
+      invalid() {
+        this.tone(240, 'sawtooth', 0.1, 0, 0.12);
+        this.tone(190, 'sawtooth', 0.12, 0.09, 0.12);
+      }
+
+      // 依連擊數自動升高音階的爽快消除音
+      match(combo = 1) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+        const base = scale[Math.min(combo - 1, scale.length - 1)];
+        this.tone(base, 'triangle', 0.16, 0, 0.22);
+        this.tone(base * 1.25, 'sine', 0.2, 0.06, 0.18);
+      }
+
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          this.tone(n, 'triangle', 0.2, i * 0.08, 0.2);
+        });
+      }
+    }
+
+    const sfx = new MatchSoundFX();
+
+    /**
+     * =========================================================
+     * 2. 豪華粒子特效系統 (爆裂火花＋光環衝擊波)
+     * =========================================================
+     */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let shockwaves = [];
+
+    function resizeFxCanvas() {
+      const rect = fxCanvas.parentElement.getBoundingClientRect();
+      fxCanvas.width = rect.width;
+      fxCanvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    const TILE_COLORS = ['#F59E0B', '#F97316', '#38BDF8', '#94A3B8', '#FACC15', '#10B981'];
+
+    function spawnBurst(gridX, gridY, typeIdx, isBigCombo = false) {
+      const cellW = fxCanvas.width / 8;
+      const cellH = fxCanvas.height / 8;
+      const cx = (gridX + 0.5) * cellW;
+      const cy = (gridY + 0.5) * cellH;
+      const color = TILE_COLORS[typeIdx] || '#FACC15';
+
+      // 光環衝擊波
+      shockwaves.push({
+        x: cx,
+        y: cy,
+        radius: 6,
+        maxRadius: isBigCombo ? cellW * 1.6 : cellW * 1.1,
+        alpha: 0.9,
+        color
+      });
+
+      // 四散星光粒子
+      const count = isBigCombo ? 18 : 11;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = (isBigCombo ? 3.2 : 2.1) + Math.random() * 3.2;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 3.5 + Math.random() * 4,
+          alpha: 1,
+          color: i % 2 === 0 ? color : '#FEF08A',
+          gravity: 0.14
+        });
+      }
+    }
+
+    function showFloatingText(gridX, gridY, text) {
+      const container = document.getElementById('board-container');
+      const el = document.createElement('div');
+      el.className = 'float-popup';
+      el.textContent = text;
+      el.style.left = `${((gridX + 0.5) / 8) * 100}%`;
+      el.style.top = `${((gridY + 0.5) / 8) * 100}%`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 920);
+    }
+
+    function fxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // 繪製衝擊波
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.radius += (s.maxRadius - s.radius) * 0.18;
+        s.alpha -= 0.045;
+        if (s.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.beginPath();
+        fxCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        fxCtx.strokeStyle = s.color;
+        fxCtx.globalAlpha = s.alpha;
+        fxCtx.lineWidth = 4;
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      // 繪製粒子
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.028;
+        p.size *= 0.97;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(fxLoop);
+    }
+    fxLoop();
+
+    /**
+     * =========================================================
+     * 3. 消消樂核心演算法與遊戲狀態
+     * =========================================================
+     */
+    const SIZE = 8;
+    const ICONS = ['⛑️', '🚧', '📐', '🔧', '🔦', '📟'];
+    const STORAGE_KEY = 'engineer_match3_records_v1';
+
+    let board = [];
+    let selectedCell = null;
+    let isBusy = false;
+    let score = 0;
+    let moves = 25;
+    let maxComboThisGame = 0;
+    let dragStart = null;
+
+    let saveData = loadRecords();
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        bestScore: 0,
+        bestCombo: 0,
+        totalCleared: 0,
+        history: []
+      };
+    }
+
+    function persistRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+    }
+
+    function getEngineerRank(best) {
+      if (best >= 8000) return '👑 總工程師長';
+      if (best >= 5000) return '🏅 首席架構大師';
+      if (best >= 3000) return '⭐ 資深專案工程師';
+      if (best >= 1500) return '🛠️ 現場指揮官';
+      return '🔰 見習工程師';
+    }
+
+    function initGame() {
+      score = 0;
+      moves = 25;
+      maxComboThisGame = 0;
+      selectedCell = null;
+      isBusy = false;
+
+      // 建立無初始三連的乾淨棋盤
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          let candidates = [0, 1, 2, 3, 4, 5];
+          if (c >= 2 && board[r][c - 1] === board[r][c - 2]) {
+            candidates = candidates.filter(t => t !== board[r][c - 1]);
+          }
+          if (r >= 2 && board[r - 1][c] === board[r - 2][c]) {
+            candidates = candidates.filter(t => t !== board[r - 1][c]);
+          }
+          board[r][c] = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+      }
+
+      if (!findValidMove()) shuffleBoard(false);
+      updateSpeech('頭燈開啟！滑動或點擊交換相鄰圖示！✨');
+      renderBoard(true);
+      updateHUD();
+    }
+
+    function updateSpeech(text, cheer = false) {
+      document.getElementById('mascot-speech').textContent = text;
+      if (cheer) {
+        const av = document.getElementById('mascot-avatar');
+        av.classList.remove('cheer');
+        void av.offsetWidth;
+        av.classList.add('cheer');
+      }
+    }
+
+    function renderBoard(animateDrop = false) {
+      const gridEl = document.getElementById('grid-board');
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const type = board[r][c];
+          const tile = document.createElement('div');
+          tile.className = 'tile' + (animateDrop ? ' dropping' : '');
+          if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+            tile.classList.add('selected');
+          }
+          tile.dataset.r = r;
+          tile.dataset.c = c;
+          tile.dataset.type = type;
+          tile.textContent = ICONS[type];
+
+          // 點擊與滑動手勢支援
+          tile.addEventListener('pointerdown', (e) => {
+            if (isBusy || moves <= 0) return;
+            dragStart = { r, c, x: e.clientX, y: e.clientY };
+          });
+
+          tile.addEventListener('pointerup', (e) => {
+            if (isBusy || moves <= 0 || !dragStart) return;
+            const dx = e.clientX - dragStart.x;
+            const dy = e.clientY - dragStart.y;
+            const startR = dragStart.r;
+            const startC = dragStart.c;
+            dragStart = null;
+
+            if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
+              let tr = startR;
+              let tc = startC;
+              if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+              else tr += dy > 0 ? 1 : -1;
+
+              if (tr >= 0 && tr < SIZE && tc >= 0 && tc < SIZE) {
+                selectedCell = null;
+                attemptSwap(startR, startC, tr, tc);
+              }
+            } else {
+              handleTileClick(r, c);
+            }
+          });
+
+          gridEl.appendChild(tile);
+        }
+      }
+    }
+
+    function handleTileClick(r, c) {
+      clearHints();
+      if (!selectedCell) {
+        selectedCell = { r, c };
+        sfx.select();
+        renderBoard(false);
+        return;
+      }
+
+      if (selectedCell.r === r && selectedCell.c === c) {
+        selectedCell = null;
+        renderBoard(false);
+        return;
+      }
+
+      const dist = Math.abs(selectedCell.r - r) + Math.abs(selectedCell.c - c);
+      if (dist === 1) {
+        const prev = selectedCell;
+        selectedCell = null;
+        attemptSwap(prev.r, prev.c, r, c);
+      } else {
+        selectedCell = { r, c };
+        sfx.select();
+        renderBoard(false);
+      }
+    }
+
+    async function attemptSwap(r1, c1, r2, c2) {
+      isBusy = true;
+      sfx.swap();
+
+      // 執行交換
+      [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+      renderBoard(false);
+
+      const matches = findAllMatches();
+      if (matches.length === 0) {
+        // 無效交換彈回
+        await sleep(180);
+        sfx.invalid();
+        [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+        renderBoard(false);
+        isBusy = false;
+        return;
+      }
+
+      moves -= 1;
+      updateHUD();
+      await resolveCascade(matches);
+
+      // 檢查無解自動洗牌
+      if (moves > 0 && !findValidMove()) {
+        showToast('🔄 版面沒有可消除步數，自動為你重新洗牌！');
+        await sleep(400);
+        shuffleBoard(true);
+      }
+
+      // 步數歸零結算
+      if (moves <= 0) {
+        finishRound();
+      }
+
+      isBusy = false;
+    }
+
+    function findAllMatches() {
+      const matchedSet = new Set();
+
+      // 橫向掃描
+      for (let r = 0; r < SIZE; r++) {
+        let count = 1;
+        for (let c = 1; c <= SIZE; c++) {
+          if (c < SIZE && board[r][c] === board[r][c - 1]) {
+            count++;
+          } else {
+            if (count >= 3) {
+              for (let k = c - count; k < c; k++) matchedSet.add(`${r},${k}`);
+            }
+            count = 1;
+          }
+        }
+      }
+
+      // 縱向掃描
+      for (let c = 0; c < SIZE; c++) {
+        let count = 1;
+        for (let r = 1; r <= SIZE; r++) {
+          if (r < SIZE && board[r][c] === board[r - 1][c]) {
+            count++;
+          } else {
+            if (count >= 3) {
+              for (let k = r - count; k < r; k++) matchedSet.add(`${k},${c}`);
+            }
+            count = 1;
+          }
+        }
+      }
+
+      return Array.from(matchedSet).map(str => {
+        const [r, c] = str.split(',').map(Number);
+        return { r, c, type: board[r][c] };
+      });
+    }
+
+    async function resolveCascade(initialMatches) {
+      let combo = 0;
+      let currentMatches = initialMatches;
+
+      while (currentMatches.length > 0) {
+        combo += 1;
+        if (combo > maxComboThisGame) maxComboThisGame = combo;
+
+        sfx.match(combo);
+
+        // 播放消除動畫與豪華粒子特效
+        const tiles = document.querySelectorAll('.tile');
+        currentMatches.forEach(({ r, c, type }) => {
+          const idx = r * SIZE + c;
+          if (tiles[idx]) tiles[idx].classList.add('matching');
+          spawnBurst(c, r, type, combo >= 2 || currentMatches.length >= 4);
+        });
+
+        // 高連擊或四連以上觸發棋盤震動
+        if (combo >= 2 || currentMatches.length >= 4) {
+          const bc = document.getElementById('board-container');
+          bc.classList.remove('shake');
+          void bc.offsetWidth;
+          bc.classList.add('shake');
+        }
+
+        const gained = currentMatches.length * 30 * combo;
+        score += gained;
+        saveData.totalCleared += currentMatches.length;
+
+        const center = currentMatches[Math.floor(currentMatches.length / 2)];
+        const label = combo > 1 ? `🔥 ${combo}x COMBO +${gained}` : `+${gained}`;
+        showFloatingText(center.c, center.r, label);
+
+        if (combo >= 3) {
+          updateSpeech(`太神啦！${combo} 連擊大爆發！⚡`, true);
+        } else if (currentMatches.length >= 4) {
+          updateSpeech('完美四連消！工程進度大幅超前！🚧', true);
+        }
+
+        updateHUD();
+        await sleep(300);
+
+        // 移除已消除方塊並執行重力下落
+        currentMatches.forEach(({ r, c }) => { board[r][c] = -1; });
+
+        for (let c = 0; c < SIZE; c++) {
+          let writeRow = SIZE - 1;
+          for (let r = SIZE - 1; r >= 0; r--) {
+            if (board[r][c] !== -1) {
+              board[writeRow][c] = board[r][c];
+              writeRow--;
+            }
+          }
+          for (let r = writeRow; r >= 0; r--) {
+            board[r][c] = Math.floor(Math.random() * ICONS.length);
+          }
+        }
+
+        renderBoard(true);
+        await sleep(260);
+        currentMatches = findAllMatches();
+      }
+    }
+
+    function findValidMove() {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const dirs = [[0, 1], [1, 0]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr < SIZE && nc < SIZE) {
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              const hasMatch = findAllMatches().length > 0;
+              [board[r][c], board[nr][nc]] = [board[nr][nc], board[r][c]];
+              if (hasMatch) return [{ r, c }, { r: nr, c: nc }];
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function clearHints() {
+      document.querySelectorAll('.tile.hint').forEach(el => el.classList.remove('hint'));
+    }
+
+    function showHint() {
+      if (isBusy || moves <= 0) return;
+      clearHints();
+      const pair = findValidMove();
+      if (pair) {
+        sfx.select();
+        const tiles = document.querySelectorAll('.tile');
+        pair.forEach(({ r, c }) => tiles[r * SIZE + c]?.classList.add('hint'));
+        updateSpeech('頭燈幫你照亮可消除的位置囉！💡', true);
+      }
+    }
+
+    function shuffleBoard(withSound = true) {
+      if (isBusy) return;
+      if (withSound) sfx.swap();
+      let tries = 0;
+      do {
+        const flat = board.flat();
+        for (let i = flat.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [flat[i], flat[j]] = [flat[j], flat[i]];
+        }
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            board[r][c] = flat[r * SIZE + c];
+          }
+        }
+        tries++;
+      } while ((findAllMatches().length > 0 || !findValidMove()) && tries < 40);
+
+      renderBoard(true);
+    }
+
+    function finishRound() {
+      sfx.fanfare();
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (score > saveData.bestScore) saveData.bestScore = score;
+      if (maxComboThisGame > saveData.bestCombo) saveData.bestCombo = maxComboThisGame;
+
+      saveData.history.unshift({
+        score,
+        combo: maxComboThisGame,
+        time: timeStr
+      });
+      if (saveData.history.length > 15) saveData.history.pop();
+      persistRecords();
+      updateHUD();
+
+      updateSpeech(`本局完工！總分 ${score} 分，快生成圖卡炫耀吧！🎉`, true);
+      showToast(`🎊 本局結束！獲得 ${score} 分`);
+      openShareCardModal();
+    }
+
+    function updateHUD() {
+      document.getElementById('score-val').textContent = score.toLocaleString();
+      document.getElementById('moves-val').textContent = moves;
+      document.getElementById('combo-val').textContent = `${maxComboThisGame}x`;
+
+      const displayBest = Math.max(score, saveData.bestScore);
+      document.getElementById('best-score-val').textContent = displayBest.toLocaleString();
+      document.getElementById('total-cleared-val').textContent = saveData.totalCleared.toLocaleString();
+      document.getElementById('rank-badge').textContent = getEngineerRank(displayBest);
+      document.getElementById('games-count-pill').textContent = `${saveData.history.length} 場`;
+
+      const listEl = document.getElementById('record-list');
+      if (saveData.history.length === 0) {
+        listEl.innerHTML = `<div class="record-item"><span>尚未有完工紀錄，快完成一局吧！</span></div>`;
+      } else {
+        listEl.innerHTML = saveData.history.map((item, idx) => `
+          <div class="record-item">
+            <div>
+              <div>#${idx + 1} 得分 <strong>${item.score.toLocaleString()}</strong> 分</div>
+              <div class="record-meta">最高連擊 ${item.combo}x</div>
+            </div>
+            <div class="record-meta">${item.time}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(res => setTimeout(res, ms));
+    }
+
+    /**
+     * =========================================================
+     * 4. 一鍵生成工程師專屬成就圖卡 (HTML5 Canvas 繪製)
+     * =========================================================
+     */
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lineW = 4) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.lineWidth = lineW; ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+
+    function drawEngineerMascotOnCanvas(ctx, cx, cy) {
+      // 背景光環
+      const grad = ctx.createRadialGradient(cx, cy - 10, 15, cx, cy, 128);
+      grad.addColorStop(0, '#ECFDF5');
+      grad.addColorStop(1, '#6EE7B7');
+      ctx.beginPath();
+      ctx.arc(cx, cy, 125, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#10B981';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy + 12);
+
+      // 橘色反光背心與綠襯衫
+      ctx.beginPath();
+      ctx.roundRect(-56, 38, 112, 58, 22);
+      ctx.fillStyle = '#F97316';
+      ctx.fill();
+      // 螢光黃反光條
+      ctx.fillStyle = '#D9F99D';
+      ctx.fillRect(-54, 64, 108, 12);
+
+      // 馬尾
+      ctx.beginPath();
+      ctx.ellipse(64, 12, 22, 14, 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#6D3B24';
+      ctx.fill();
+
+      // 圓臉
+      ctx.beginPath();
+      ctx.arc(0, 0, 54, 0, Math.PI * 2);
+      ctx.fillStyle = '#FDE2CE';
+      ctx.fill();
+
+      // 腮紅
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.beginPath(); ctx.ellipse(-32, 14, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(32, 14, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 棕色瀏海
+      ctx.beginPath();
+      ctx.arc(0, -8, 54, Math.PI, Math.PI * 2);
+      ctx.fillStyle = '#6D3B24';
+      ctx.fill();
+
+      // 白色工程安全帽
+      ctx.beginPath();
+      ctx.arc(0, -18, 58, Math.PI, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.stroke();
+
+      drawRoundRect(ctx, -66, -22, 132, 11, 5, '#FFFFFF', '#CBD5E1', 2.5);
+
+      // 頭燈
+      drawRoundRect(ctx, -20, -64, 40, 34, 10, '#334155', '#1E293B', 3);
+      const lampGrad = ctx.createRadialGradient(0, -47, 2, 0, -47, 14);
+      lampGrad.addColorStop(0, '#FFFFFF');
+      lampGrad.addColorStop(0.6, '#FEF08A');
+      lampGrad.addColorStop(1, '#94A3B8');
+      ctx.beginPath();
+      ctx.arc(0, -47, 13, 0, Math.PI * 2);
+      ctx.fillStyle = lampGrad;
+      ctx.fill();
+
+      // 藍色粗框眼鏡
+      drawRoundRect(ctx, -46, -12, 38, 30, 9, 'rgba(255,255,255,0.35)', '#2563EB', 5);
+      drawRoundRect(ctx, 8, -12, 38, 30, 9, 'rgba(255,255,255,0.35)', '#2563EB', 5);
+      ctx.beginPath();
+      ctx.moveTo(-8, 2);
+      ctx.lineTo(8, 2);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#2563EB';
+      ctx.stroke();
+
+      // 閃亮藍大眼
+      [-27, 27].forEach(ex => {
+        ctx.beginPath();
+        ctx.arc(ex, 3, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ex - 3, 0, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+      });
+
+      // 開心笑容
+      ctx.beginPath();
+      ctx.arc(0, 22, 11, 0, Math.PI);
+      ctx.fillStyle = '#F43F5E';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function generateAchievementCard() {
+      const canvas = document.getElementById('share-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 薄荷綠與安全橘漸層底
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#A7F3D0');
+      bg.addColorStop(0.55, '#ECFDF5');
+      bg.addColorStop(1, '#FED7AA');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 白色主卡片
+      drawRoundRect(ctx, 36, 36, W - 72, H - 72, 42, '#FFFFFF', '#10B981', 6);
+
+      // 頂部工程徽章
+      drawRoundRect(ctx, W / 2 - 190, 68, 380, 54, 27, '#F97316');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 25px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⛑️ 工程師消消樂榮譽認證', W / 2, 103);
+
+      // 繪製主角頭像
+      drawEngineerMascotOnCanvas(ctx, W / 2, 275);
+
+      // 稱號與分數
+      const bestScore = Math.max(score, saveData.bestScore);
+      const rankTitle = getEngineerRank(bestScore);
+
+      ctx.fillStyle = '#064E3B';
+      ctx.font = '900 40px "Noto Sans TC", sans-serif';
+      ctx.fillText(rankTitle, W / 2, 465);
+
+      ctx.fillStyle = '#047857';
+      ctx.font = '700 23px "Noto Sans TC", sans-serif';
+      ctx.fillText('頭燈全開・精準消除・零工安事故！', W / 2, 505);
+
+      // 三項戰績框
+      const boxes = [
+        { label: '本局 / 最高分', val: `${Math.max(score, saveData.bestScore).toLocaleString()}`, color: '#F97316' },
+        { label: '最高連擊紀錄', val: `${Math.max(maxComboThisGame, saveData.bestCombo)}x`, color: '#2563EB' },
+        { label: '累計消除方塊', val: `${saveData.totalCleared.toLocaleString()}`, color: '#059669' }
+      ];
+
+      boxes.forEach((b, idx) => {
+        const bx = 68 + idx * 198;
+        const by = 545;
+        drawRoundRect(ctx, bx, by, 184, 150, 24, '#F0FDF4', '#6EE7B7', 3);
+
+        ctx.fillStyle = '#047857';
+        ctx.font = '700 20px "Noto Sans TC", sans-serif';
+        ctx.fillText(b.label, bx + 92, by + 48);
+
+        ctx.fillStyle = b.color;
+        ctx.font = '900 38px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.fillText(b.val, bx + 92, by + 108);
+      });
+
+      // 底部工程警示條紋裝飾
+      drawRoundRect(ctx, 68, 735, W - 136, 86, 20, '#064E3B');
+      ctx.fillStyle = '#D9F99D';
+      ctx.font = '900 24px "Noto Sans TC", sans-serif';
+      ctx.fillText('🚧 快來挑戰我的工程師消除紀錄吧！', W / 2, 787);
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+      ctx.fillStyle = '#64748B';
+      ctx.font = '700 18px "Noto Sans TC", sans-serif';
+      ctx.fillText(`簽發日期：${dateStr}`, W / 2, 868);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    let latestCardUrl = '';
+    function openShareCardModal() {
+      latestCardUrl = generateAchievementCard();
+      document.getElementById('card-preview-img').src = latestCardUrl;
+      document.getElementById('share-modal').classList.add('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._id);
+      t._id = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /**
+     * =========================================================
+     * 5. 事件綁定與啟動
+     * =========================================================
+     */
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+      if (sfx.enabled) sfx.select();
+      showToast(sfx.enabled ? '🔊 音效已開啟' : '🔇 音效已靜音');
+    });
+
+    document.getElementById('hint-btn').addEventListener('click', showHint);
+    document.getElementById('shuffle-btn').addEventListener('click', () => {
+      shuffleBoard(true);
+      updateSpeech('重新洗牌完成，繼續衝高分！🔄', true);
+    });
+    document.getElementById('new-game-btn').addEventListener('click', () => {
+      sfx.select();
+      initGame();
+    });
+
+    document.getElementById('share-card-btn').addEventListener('click', () => {
+      sfx.fanfare();
+      openShareCardModal();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('share-modal').classList.remove('open');
+    });
+
+    document.getElementById('download-btn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `工程師消消樂成就圖卡_${Date.now()}.png`;
+      a.href = latestCardUrl;
+      a.click();
+      showToast('📥 成就圖卡已開始下載！');
+    });
+
+    document.getElementById('native-share-btn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(latestCardUrl);
+        const blob = await res.blob();
+        const file = new File([blob], '工程師消消樂成就.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: '工程師消消樂大挑戰',
+            text: `⛑️ 我在工程師消消樂拿到了 ${Math.max(score, saveData.bestScore)} 分！快來挑戰！`,
+            files: [file]
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = `⛑️ 我在工程師消消樂拿到了 ${Math.max(score, saveData.bestScore)} 分，最高連擊 ${Math.max(maxComboThisGame, saveData.bestCombo)}x！`;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('📋 已複製戰績文字，也可以直接下載圖卡分享喔！');
+        }
+      } catch (e) {
+        showToast('💡 點擊左側「下載圖卡」即可保存分享！');
+      }
+    });
+
+    initGame();
+  </script>
+</body>
+</html>
