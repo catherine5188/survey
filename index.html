@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>攀登安全裝備大挑戰 - 互動選購與生動護具圖鑑</title>
+    <style>
+        /* === 全局設計變數 (呼應攀登漫畫插畫配色) === */
+        :root {
+            --orange-main: #FF7A29;
+            --orange-light: #FF944D;
+            --slate-bg: #4A5D6A;
+            --slate-dark: #35444E;
+            --helmet-yellow: #FFD13B;
+            --rope-green: #8AC926;
+            --border-dark: #2B2118;
+            --card-bg: #FFFDF7;
+            --text-dark: #2B2118;
+            --text-muted: #5C4E44;
+            --teal-accent: #3B9AB2;
+            --red-accent: #FF595E;
+            --purple-accent: #6A4C93;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+            background-color: var(--slate-bg);
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+                linear-gradient(to bottom, var(--slate-bg) 0%, var(--slate-bg) 58%, var(--orange-main) 58%, var(--orange-light) 100%);
+            background-size: 28px 28px, 100% 100%;
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 16px 12px 96px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* === 頂部品牌標題與分頁切換 === */
+        .app-shell {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .top-bar {
+            background: var(--helmet-yellow);
+            border: 4px solid var(--border-dark);
+            border-radius: 24px;
+            box-shadow: 0 8px 0 var(--border-dark);
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            background: var(--orange-main);
+            border: 3px solid var(--border-dark);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 3px 0 var(--border-dark);
+            animation: wiggle 4s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 90%, 100% { transform: rotate(0deg); }
+            93% { transform: rotate(-8deg); }
+            96% { transform: rotate(8deg); }
+        }
+
+        .brand-title h1 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .brand-title span {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #5a4600;
+        }
+
+        /* 分頁切換按鈕組 */
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(43, 33, 24, 0.12);
+            padding: 5px;
+            border-radius: 16px;
+            border: 3px solid var(--border-dark);
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 900;
+            padding: 8px 16px;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            border-color: var(--border-dark);
+            box-shadow: 0 3px 0 var(--border-dark);
+            transform: translateY(-1px);
+        }
+
+        /* === 主視圖容器 === */
+        .view-panel {
+            display: none;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* === 模式一：裝備選購冒險 (小遊戲) === */
+        .game-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border: 4px solid var(--border-dark);
+            border-radius: 28px;
+            box-shadow: 0 12px 0 var(--border-dark), 0 18px 32px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 動態綠色攀登繩進度條 */
+        .rope-header {
+            background: var(--slate-dark);
+            border-bottom: 4px solid var(--border-dark);
+            padding: 16px 22px 12px;
+            color: #fff;
+        }
+
+        .rope-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .stage-pill {
+            background: var(--helmet-yellow);
+            color: var(--text-dark);
+            padding: 3px 12px;
+            border-radius: 999px;
+            border: 2px solid var(--border-dark);
+            font-size: 0.82rem;
+            font-weight: 900;
+        }
+
+        .rope-track {
+            position: relative;
+            height: 16px;
+            background: #232d34;
+            border: 3px solid var(--border-dark);
+            border-radius: 999px;
+            margin-top: 18px;
+        }
+
+        .rope-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--rope-green),
+                var(--rope-green) 10px,
+                #70a81a 10px,
+                #70a81a 20px
+            );
+            transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .climber-avatar {
+            position: absolute;
+            top: -26px;
+            left: 0%;
+            transform: translateX(-50%);
+            width: 42px;
+            height: 42px;
+            transition: left 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 3px 0 rgba(0,0,0,0.4));
+            z-index: 2;
+        }
+
+        .climber-avatar svg {
+            width: 100%;
+            height: 100%;
+            animation: climbBob 1.2s ease-in-out infinite;
+        }
+
+        @keyframes climbBob {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-4px) rotate(4deg); }
+        }
+
+        .game-body {
+            padding: 24px 22px;
+            text-align: center;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-circle {
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: #FFF3D1;
+            border: 4px solid var(--border-dark);
+            box-shadow: 0 6px 0 var(--border-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            animation: floatY 3s ease-in-out infinite;
+        }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .game-title {
+            font-size: 1.48rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .game-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-stack {
+            width: 100%;
+            display: grid;
+            gap: 12px;
+        }
+
+        .opt-card {
+            background: #FFFFFF;
+            border: 3px solid var(--border-dark);
+            border-radius: 18px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--border-dark);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+            font-family: inherit;
+            color: var(--text-dark);
+        }
+
+        .opt-card:hover {
+            background: #FFF7DC;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--border-dark);
+        }
+
+        .opt-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--border-dark);
+        }
+
+        .opt-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border: 2.5px solid var(--border-dark);
+            background: #EDF2F7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .opt-info strong {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin-bottom: 2px;
+        }
+
+        .opt-info span {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* 按鈕通用樣式 */
+        .btn-primary {
+            background: var(--orange-main);
+            color: #fff;
+            border: 3px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 13px 32px;
+            font-size: 1.08rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--border-dark);
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background: var(--orange-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 var(--border-dark);
+        }
+
+        .btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 var(--border-dark);
+        }
+
+        .btn-green {
+            background: var(--rope-green);
+            color: var(--text-dark);
+        }
+
+        .btn-green:hover {
+            background: #9ad833;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-dark);
+            border: 2.5px dashed var(--border-dark);
+            border-radius: 999px;
+            padding: 8px 20px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 14px;
+            font-family: inherit;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(43, 33, 24, 0.08);
+        }
+
+        /* 結果頁推薦清單 */
+        .rec-grid {
+            width: 100%;
+            display: grid;
+            gap: 14px;
+            margin: 14px 0 18px;
+            text-align: left;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* === 模式二：生動護具型錄圖鑑 === */
+        .catalog-header {
+            background: var(--card-bg);
+            border: 4px solid var(--border-dark);
+            border-radius: 22px;
+            box-shadow: 0 7px 0 var(--border-dark);
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .catalog-header h2 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 800;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 3px solid var(--border-dark);
+            background: #EDF2F7;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-dark);
+            transition: all 0.14s ease;
+        }
+
+        .filter-btn:hover {
+            background: #FFF3D1;
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: var(--rope-green);
+            box-shadow: 0 1px 0 var(--border-dark);
+            transform: translateY(2px);
+        }
+
+        /* 寶可夢卡牌風格裝備網格 */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 18px;
+        }
+
+        .gear-card {
+            background: var(--card-bg);
+            border: 4px solid var(--border-dark);
+            border-radius: 24px;
+            box-shadow: 0 8px 0 var(--border-dark);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        /* 光澤掃過特效 */
+        .gear-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.65) 50%,
+                transparent 80%
+            );
+            transform: skewX(-20deg);
+            pointer-events: none;
+            transition: left 0.65s ease;
+        }
+
+        .gear-card:hover {
+            transform: translateY(-6px) scale(1.015);
+            box-shadow: 0 14px 0 var(--border-dark), 0 18px 24px rgba(0,0,0,0.22);
+        }
+
+        .gear-card:hover::after {
+            left: 160%;
+        }
+
+        .card-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rarity-badge {
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 2px solid var(--border-dark);
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .rarity-ssr { background: linear-gradient(90deg, #FF595E, #FF924C); }
+        .rarity-sr  { background: linear-gradient(90deg, #6A4C93, #3B9AB2); }
+        .rarity-r   { background: #4A5D6A; }
+
+        .card-brand {
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .gear-art-box {
+            height: 150px;
+            border-radius: 16px;
+            border: 3px solid var(--border-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #E8EEF2 100%);
+        }
+
+        .gear-art-box svg {
+            width: 128px;
+            height: 128px;
+            filter: drop-shadow(0 6px 6px rgba(43,33,24,0.18));
+            transition: transform 0.25s ease;
+        }
+
+        .gear-card:hover .gear-art-box svg {
+            transform: scale(1.08) rotate(-2deg);
+        }
+
+        .gear-name {
+            font-size: 1.08rem;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .tag-chip {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #FFF3D1;
+            border: 1.5px solid var(--border-dark);
+        }
+
+        /* 數值條 */
+        .stats-box {
+            background: #F4F7F9;
+            border: 2px solid var(--border-dark);
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            width: 34px;
+            flex-shrink: 0;
+        }
+
+        .stat-track {
+            flex: 1;
+            height: 9px;
+            background: #DCE4EA;
+            border: 1.5px solid var(--border-dark);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat-val {
+            width: 26px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-footer-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .mini-btn {
+            flex: 1;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 900;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 2.5px solid var(--border-dark);
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-dark);
+            transition: transform 0.12s, box-shadow 0.12s;
+            background: #fff;
+        }
+
+        .mini-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--border-dark);
+        }
+
+        .mini-btn.add-bag {
+            background: var(--helmet-yellow);
+        }
+
+        .mini-btn.in-bag {
+            background: var(--rope-green);
+        }
+
+        /* === 詳情彈窗 Modal === */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(27, 34, 39, 0.72);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--card-bg);
+            border: 4px solid var(--border-dark);
+            border-radius: 26px;
+            box-shadow: 0 12px 0 var(--border-dark);
+            padding: 20px;
+            position: relative;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid var(--border-dark);
+            background: var(--red-accent);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--border-dark);
+        }
+
+        .modal-section {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 2.5px solid var(--border-dark);
+            background: #FFFFFF;
+            text-align: left;
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        .modal-section h4 {
+            font-size: 0.92rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+            color: var(--slate-dark);
+        }
+
+        /* === 右下角浮動「我的裝備袋」按鈕 === */
+        .fab-bag {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: var(--helmet-yellow);
+            color: var(--text-dark);
+            border: 4px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 900;
+            box-shadow: 0 6px 0 var(--border-dark), 0 10px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 150;
+            transition: transform 0.15s ease;
+        }
+
+        .fab-bag:hover {
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        .bag-count {
+            background: var(--orange-main);
+            color: #fff;
+            border: 2px solid var(--border-dark);
+            border-radius: 999px;
+            min-width: 26px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            padding: 0 6px;
+        }
+
+        /* 彩帶 Canvas */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 300;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            opacity: 0;
+            background: var(--border-dark);
+            color: var(--helmet-yellow);
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: 2px solid var(--helmet-yellow);
+            font-weight: 900;
+            font-size: 0.92rem;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 350;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* === 雙按鈕並排與共用聯繫表單 === */
+        .action-dual-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .action-dual-group .btn-primary {
+            flex: 1;
+            min-width: 170px;
+            padding: 12px 18px;
+            font-size: 0.98rem;
+        }
+
+        .btn-yellow {
+            background: var(--helmet-yellow);
+            color: var(--text-dark);
+        }
+
+        .btn-yellow:hover {
+            background: #ffdc66;
+        }
+
+        .order-form-box {
+            display: none;
+            width: 100%;
+            margin-top: 16px;
+            padding: 18px;
+            background: #FFFFFF;
+            border: 3.5px solid var(--border-dark);
+            border-radius: 20px;
+            box-shadow: 0 6px 0 var(--border-dark);
+            text-align: left;
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .order-form-box.open {
+            display: block;
+        }
+
+        .order-form-box h3 {
+            font-size: 1.12rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            color: var(--border-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-field {
+            margin-bottom: 12px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            border: 3px solid var(--border-dark);
+            border-radius: 12px;
+            background: #FFFDF7;
+            color: var(--text-dark);
+            outline: none;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .form-field input:focus {
+            border-color: var(--orange-main);
+            box-shadow: 0 0 0 3px rgba(255, 122, 41, 0.25);
+        }
+
+        .preview-json {
+            background: #2B2118;
+            color: #FFD13B;
+            padding: 12px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-top: 8px;
+            text-align: left;
+        }
+
+        /* 響應式微調 */
+        @media (max-width: 600px) {
+            .top-bar { justify-content: center; text-align: center; }
+            .brand-title h1 { font-size: 1.2rem; }
+            .tab-btn { font-size: 0.86rem; padding: 7px 12px; }
+            .game-body { padding: 20px 14px; }
+            .fab-bag { right: 14px; bottom: 14px; padding: 10px 16px; font-size: 0.92rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="app-shell">
+        <!-- 頂部導覽列 -->
+        <header class="top-bar">
+            <div class="brand-title">
+                <div class="brand-logo">🧗</div>
+                <div>
+                    <h1>攀登安全裝備大挑戰</h1>
+                    <span>選出命定護具 × 生動圖鑑型錄</span>
+                </div>
+            </div>
+
+            <nav class="mode-tabs" aria-label="功能切換">
+                <button class="tab-btn active" data-tab="gameView">🎮 裝備選購冒險</button>
+                <button class="tab-btn" data-tab="catalogView">📖 生動護具圖鑑</button>
+            </nav>
+        </header>
+
+        <!-- 模式一：裝備選購冒險 (4關互動小遊戲) -->
+        <section id="gameView" class="view-panel active">
+            <div class="game-card">
+                <div class="rope-header">
+                    <div class="rope-meta">
+                        <span id="ropeStatusText">準備出發！綁好你的安全裝備</span>
+                        <span class="stage-pill" id="stagePill">起點</span>
+                    </div>
+                    <div class="rope-track">
+                        <div class="rope-fill" id="ropeFill"></div>
+                        <div class="climber-avatar" id="climberAvatar">
+                            <!-- Q版黃色頭盔小人 SVG -->
+                            <svg viewBox="0 0 64 64">
+                                <circle cx="32" cy="36" r="15" fill="#FFE0BD" stroke="#2B2118" stroke-width="3.5"/>
+                                <path d="M14 31 C14 12, 50 12, 50 31 Z" fill="#FFD13B" stroke="#2B2118" stroke-width="3.5"/>
+                                <rect x="26" y="18" width="12" height="9" rx="2.5" fill="#FFF" stroke="#2B2118" stroke-width="2"/>
+                                <text x="32" y="25.5" font-size="7.5" font-weight="900" text-anchor="middle" fill="#2B2118">8</text>
+                                <circle cx="27" cy="36" r="2.2" fill="#2B2118"/>
+                                <circle cx="37" cy="36" r="2.2" fill="#2B2118"/>
+                                <path d="M28 42 Q32 46 36 42" fill="none" stroke="#2B2118" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="game-body" id="gameBody"></div>
+            </div>
+        </section>
+
+        <!-- 模式二：生動護具型錄圖鑑 -->
+        <section id="catalogView" class="view-panel">
+            <div class="catalog-header">
+                <h2>📖 攀登護具圖鑑型錄</h2>
+                <div class="filter-bar" id="filterBar">
+                    <button class="filter-btn active" data-filter="all">全部裝備 (5)</button>
+                    <button class="filter-btn" data-filter="harness">安全吊帶</button>
+                    <button class="filter-btn" data-filter="carabiner">連接鉤環</button>
+                    <button class="filter-btn" data-filter="protect">緩衝與護具</button>
+                </div>
+            </div>
+            <div class="catalog-grid" id="catalogGrid"></div>
+        </section>
+    </div>
+
+    <!-- 右下角浮動「我的裝備袋」 -->
+    <button class="fab-bag" id="openBagBtn">
+        🎒 我的裝備袋 <span class="bag-count" id="bagCount">0</span>
+    </button>
+
+    <!-- 裝備詳情 Modal -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal-box" id="detailModalContent"></div>
+    </div>
+
+    <!-- 我的裝備袋 Modal -->
+    <div class="modal-backdrop" id="bagModal">
+        <div class="modal-box" id="bagModalContent"></div>
+    </div>
+
+    <!-- 訊息提示框 -->
+    <div class="toast" id="toastMsg"></div>
+
+    <!-- 模擬送出預覽彈窗 -->
+    <div class="modal-backdrop" id="previewModal">
+        <div class="modal-box" id="previewModalContent"></div>
+    </div>
+
+    <script>
+        // === Google Apps Script 部署網址 ===
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbxuDfo6XwaOKQHuKVdeg3-ZewVF6LcDNBOlYC8AHoS7ZS1hwa5sMCqeglHyqi8ipDtM8A/exec';
+
+        /**
+         * === 1. 護具圖鑑資料庫 (5款核心裝備 + 專屬精細彩色 SVG) ===
+         */
+        const GEAR_ITEMS = [
+            {
+                id: 'petzl-harness',
+                brand: 'PETZL',
+                name: 'PETZL 專業高空作業安全帶',
+                category: 'harness',
+                rarity: 'SSR',
+                rarityLabel: 'SSR 頂規旗艦',
+                tags: ['高空作業', '頂規防護', '加厚舒適'],
+                stats: { def: 98, com: 95, light: 75 },
+                story: '專為長時間高空作業與垂降打造的裝甲級安全帶！加厚立體腰腿襯墊能均勻分散體重，讓你懸吊在半空也像坐在沙發上般穩固安心。',
+                audience: '高空繩索作業人員、專業攀登教練、追求極致包覆感與承重力的玩家。',
+                care: '每次使用後請檢查織帶與金屬 D 型環是否有磨損；避免接觸酸鹼化學藥劑，置於陰涼通風處陰乾。',
+                svg: `
+                    <svg viewBox="0 0 180 160">
+                        <!-- 腿環與加厚襯墊 -->
+                        <ellipse cx="52" cy="116" rx="34" ry="26" fill="none" stroke="#2B2118" stroke-width="14"/>
+                        <ellipse cx="52" cy="116" rx="34" ry="26" fill="none" stroke="#7A868E" stroke-width="7"/>
+                        <ellipse cx="128" cy="116" rx="34" ry="26" fill="none" stroke="#2B2118" stroke-width="14"/>
+                        <ellipse cx="128" cy="116" rx="34" ry="26" fill="none" stroke="#7A868E" stroke-width="7"/>
+                        <!-- 腰帶主體 -->
+                        <rect x="24" y="48" width="132" height="28" rx="12" fill="#2B2118"/>
+                        <rect x="30" y="54" width="120" height="16" rx="7" fill="#6E7A82"/>
+                        <rect x="32" y="58" width="116" height="8" rx="3" fill="#2B2118"/>
+                        <!-- 兩側快扣與黃色點綴 -->
+                        <rect x="36" y="51" width="12" height="22" rx="3" fill="#D4DCE2" stroke="#2B2118" stroke-width="2.5"/>
+                        <rect x="39" y="54" width="6" height="16" rx="1.5" fill="#FFD13B"/>
+                        <rect x="132" y="51" width="12" height="22" rx="3" fill="#D4DCE2" stroke="#2B2118" stroke-width="2.5"/>
+                        <rect x="135" y="54" width="6" height="16" rx="1.5" fill="#FFD13B"/>
+                        <!-- 連接帶 -->
+                        <path d="M84 68 L62 100 M96 68 L118 100" stroke="#2B2118" stroke-width="10" stroke-linecap="round"/>
+                        <rect x="82" y="50" width="16" height="26" rx="3" fill="#2B2118"/>
+                        <rect x="86" y="52" width="8" height="22" rx="2" fill="#FFD13B"/>
+                        <!-- 金屬前掛環 D-Ring -->
+                        <path d="M74 44 C74 16, 106 16, 106 44 Z" fill="none" stroke="#B8C4CC" stroke-width="8"/>
+                        <path d="M74 44 C74 16, 106 16, 106 44 Z" fill="none" stroke="#2B2118" stroke-width="2.5"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'camp-carabiner',
+                brand: 'CAMP',
+                name: 'CAMP Guide XL Lock 螺旋鎖鉤環',
+                category: 'carabiner',
+                rarity: 'SSR',
+                rarityLabel: 'SSR 連接核心',
+                tags: ['連接核心', '超輕鋁合金', '防誤開'],
+                stats: { def: 96, com: 90, light: 98 },
+                story: '宛如攀登系統的鋼鐵心臟！採用高強度銀色鋁合金打造，寬大 D 型開口方便快速扣入多條繩索與八字結，滾花螺旋鎖戴著手套也能精準鎖緊。',
+                audience: '所有室內外攀登者、高空作業人員，任何需要可靠連接點與防誤開保護的場景。',
+                care: '定期清理螺旋鎖縫隙中的粉筆灰與沙塵；若從高處硬落地撞擊，建議立即停用並檢查結構。',
+                svg: `
+                    <svg viewBox="0 0 180 160">
+                        <!-- D型鋁合金主體 -->
+                        <path d="M62 28 C118 12, 146 30, 134 62 L114 128 C106 146, 60 148, 56 126 L56 108" 
+                              fill="none" stroke="#BFCBD4" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M62 28 C118 12, 146 30, 134 62 L114 128 C106 146, 60 148, 56 126 L56 108" 
+                              fill="none" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- 內側高光反光線 -->
+                        <path d="M66 26 C112 16, 136 28, 127 58" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                        <!-- 閘門軸 -->
+                        <line x1="56" y1="32" x2="56" y2="116" stroke="#D5DFE6" stroke-width="12" stroke-linecap="round"/>
+                        <line x1="56" y1="32" x2="56" y2="116" stroke="#2B2118" stroke-width="2.5"/>
+                        <!-- 滾花螺旋鎖套筒 -->
+                        <rect x="43" y="56" width="26" height="36" rx="5" fill="#9AA8B3" stroke="#2B2118" stroke-width="3"/>
+                        <line x1="45" y1="66" x2="67" y2="66" stroke="#2B2118" stroke-width="1.8"/>
+                        <line x1="45" y1="74" x2="67" y2="74" stroke="#2B2118" stroke-width="1.8"/>
+                        <line x1="45" y1="82" x2="67" y2="82" stroke="#2B2118" stroke-width="1.8"/>
+                        <line x1="52" y1="58" x2="52" y2="90" stroke="#2B2118" stroke-width="1.2" opacity="0.5"/>
+                        <line x1="60" y1="58" x2="60" y2="90" stroke="#2B2118" stroke-width="1.2" opacity="0.5"/>
+                        <!-- 刻紋 -->
+                        <text x="90" y="34" font-size="8" font-weight="900" fill="#2B2118" transform="rotate(-12 90 34)">XL LOCK</text>
+                    </svg>
+                `
+            },
+            {
+                id: 'breathable-harness',
+                brand: 'CLIMB PRO',
+                name: '多功能透氣攀岩吊帶（灰藍/黑）',
+                category: 'harness',
+                rarity: 'SR',
+                rarityLabel: 'SR 人氣推薦',
+                tags: ['室內攀岩', '透氣排汗', '高CP值'],
+                stats: { def: 88, com: 92, light: 95 },
+                story: '輕盈又透氣的全能型夥伴！蜂巢網布排汗設計讓你在室內攀岩館流汗也不黏膩，搭配快扣與多裝備掛環，新手到進階玩家都能輕鬆駕馭。',
+                audience: '室內攀岩體驗者、抱石與上攀入門新手、重視高 CP 值與輕量透氣的玩家。',
+                care: '使用中性洗劑與冷水手洗後陰乾，切勿使用烘乾機或強力漂白水以免損壞纖維強度。',
+                svg: `
+                    <svg viewBox="0 0 180 160">
+                        <!-- 灰藍網布腿環 -->
+                        <ellipse cx="52" cy="116" rx="34" ry="26" fill="none" stroke="#2B2118" stroke-width="14"/>
+                        <ellipse cx="52" cy="116" rx="34" ry="26" fill="none" stroke="#4A5D6A" stroke-width="8"/>
+                        <ellipse cx="128" cy="116" rx="34" ry="26" fill="none" stroke="#2B2118" stroke-width="14"/>
+                        <ellipse cx="128" cy="116" rx="34" ry="26" fill="none" stroke="#4A5D6A" stroke-width="8"/>
+                        <!-- 側邊裝備掛環 -->
+                        <path d="M40 72 C24 94, 48 106, 62 76" fill="none" stroke="#2B2118" stroke-width="5"/>
+                        <path d="M140 72 C156 94, 132 106, 118 76" fill="none" stroke="#2B2118" stroke-width="5"/>
+                        <!-- 灰藍腰帶 -->
+                        <rect x="26" y="44" width="128" height="28" rx="12" fill="#4A5D6A" stroke="#2B2118" stroke-width="4"/>
+                        <rect x="34" y="52" width="112" height="12" rx="4" fill="#2B2118"/>
+                        <!-- 雙色確保環 -->
+                        <rect x="81" y="48" width="18" height="36" rx="9" fill="#89A1B0" stroke="#2B2118" stroke-width="3.5"/>
+                        <line x1="90" y1="50" x2="90" y2="82" stroke="#2B2118" stroke-width="2" stroke-dasharray="4 3"/>
+                        <!-- 快扣 -->
+                        <rect x="44" y="49" width="12" height="18" rx="3" fill="#D5DFE6" stroke="#2B2118" stroke-width="2.5"/>
+                        <rect x="124" y="49" width="12" height="18" rx="3" fill="#D5DFE6" stroke="#2B2118" stroke-width="2.5"/>
+                        <!-- 腿連接帶 -->
+                        <path d="M84 74 L60 100 M96 74 L120 100" stroke="#2B2118" stroke-width="9" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'petzl-absorber',
+                brand: 'PETZL',
+                name: "PETZL ASAP'SORBER 防墜緩衝包",
+                category: 'protect',
+                rarity: 'SSR',
+                rarityLabel: 'SSR 生命防線',
+                tags: ['吸震緩衝', '生命防線', '高空必備'],
+                stats: { def: 100, com: 85, light: 88 },
+                story: '關鍵時刻拯救你的隱形守護神！內建精密計算的撕裂式吸震織帶，在發生意外墜落時能有效吸收衝擊力道，黑黃撞色可拆式外袋方便日常檢查狀態。',
+                audience: '高空繩索作業、戶外大岩壁探險與重視頂級防墜緩衝保護的攀登者。',
+                care: '外袋拉鍊可打開檢查內部織帶；一旦緩衝包受過墜落衝擊產生撕裂，必須立即汰換更新。',
+                svg: `
+                    <svg viewBox="0 0 180 160">
+                        <!-- 左側連接織帶 -->
+                        <path d="M16 80 L56 80" stroke="#2B2118" stroke-width="18" stroke-linecap="round"/>
+                        <path d="M16 80 L56 80" stroke="#4A545C" stroke-width="8" stroke-linecap="round"/>
+                        <ellipse cx="22" cy="80" rx="8" ry="12" fill="#FFFDF7" stroke="#2B2118" stroke-width="4"/>
+                        <!-- 右側連接織帶 -->
+                        <path d="M124 80 L164 80" stroke="#2B2118" stroke-width="18" stroke-linecap="round"/>
+                        <path d="M124 80 L164 80" stroke="#4A545C" stroke-width="8" stroke-linecap="round"/>
+                        <ellipse cx="158" cy="80" rx="8" ry="12" fill="#FFFDF7" stroke="#2B2118" stroke-width="4"/>
+                        <!-- 中央緩衝包主體 (黑黃撞色) -->
+                        <rect x="48" y="48" width="84" height="64" rx="18" fill="#2B2118"/>
+                        <rect x="64" y="64" width="52" height="44" rx="6" fill="#FFD13B" stroke="#2B2118" stroke-width="3"/>
+                        <text x="90" y="92" font-size="13" font-weight="900" text-anchor="middle" fill="#2B2118">PETZL</text>
+                        <line x1="60" y1="60" x2="120" y2="60" stroke="#8996A0" stroke-width="3" stroke-dasharray="6 4"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'knee-pads',
+                brand: 'FLEX GUARD',
+                name: '防撞耐磨護膝（一對裝）',
+                category: 'protect',
+                rarity: 'R',
+                rarityLabel: 'R 靈活防護',
+                tags: ['關節保護', '耐磨防撞', '彈性貼合'],
+                stats: { def: 90, com: 94, light: 96 },
+                story: '膝蓋磨破皮的終結者！人體工學立體剪裁完美包覆關節，彎曲伸展完全不卡頓，加上高彈性魔鬼氈綁帶與吸震護墊，讓你大膽頂膝卡岩縫！',
+                audience: '容易擦撞岩面的攀岩新手、長距離戶外抱石/裂隙攀登者、高空作業需跪姿支撐者。',
+                care: '建議將魔鬼氈黏合後再以清水柔洗，自然風乾即可保持彈性纖維與護墊壽命。',
+                svg: `
+                    <svg viewBox="0 0 180 160">
+                        <!-- 左護膝 -->
+                        <rect x="34" y="20" width="46" height="120" rx="10" fill="#4A5258" stroke="#2B2118" stroke-width="4"/>
+                        <path d="M40 50 Q57 38 74 50 L72 90 Q57 102 42 90 Z" fill="#636C73" stroke="#2B2118" stroke-width="2.5"/>
+                        <rect x="30" y="98" width="54" height="14" rx="4" fill="#2B2118"/>
+                        <!-- 右護膝 -->
+                        <rect x="100" y="20" width="46" height="120" rx="10" fill="#4A5258" stroke="#2B2118" stroke-width="4"/>
+                        <path d="M106 50 Q123 38 140 50 L138 90 Q123 102 108 90 Z" fill="#636C73" stroke="#2B2118" stroke-width="2.5"/>
+                        <rect x="96" y="98" width="54" height="14" rx="4" fill="#2B2118"/>
+                    </svg>
+                `
+            }
+        ];
+
+        /**
+         * === 2. 四關互動小遊戲資料 ===
+         */
+        const STAGES = [
+            {
+                key: 'scene',
+                pill: '第 1 關 / 4',
+                status: '攀登前 - 安全檢查',
+                progress: 20,
+                title: '攀登前：這次挑戰的場地？',
+                desc: '出發前先做安全檢查！選擇你這次主要的攀登環境與需求：',
+                svg: `<svg viewBox="0 0 100 100" width="88" height="88">
+                        <circle cx="50" cy="56" r="24" fill="#FFE0BD" stroke="#2B2118" stroke-width="4"/>
+                        <path d="M22 46 C22 18, 78 18, 78 46 Z" fill="#FFD13B" stroke="#2B2118" stroke-width="4"/>
+                        <rect x="40" y="26" width="20" height="14" rx="3" fill="#FFF" stroke="#2B2118" stroke-width="2.5"/>
+                        <text x="50" y="37" font-size="11" font-weight="900" text-anchor="middle" fill="#2B2118">8</text>
+                        <circle cx="41" cy="56" r="3" fill="#2B2118"/><circle cx="59" cy="56" r="3" fill="#2B2118"/>
+                        <path d="M43 66 Q50 72 57 66" fill="none" stroke="#2B2118" stroke-width="3" stroke-linecap="round"/>
+                      </svg>`,
+                options: [
+                    { value: 'indoor', icon: '🏢', title: '室內攀岩體驗', desc: '舒適地墊與空調環境，適合新手上攀與技術練習' },
+                    { value: 'work', icon: '🏗️', title: '高空作業與垂降', desc: '長時間懸吊作業，安全防護等級要求最高' },
+                    { value: 'outdoor', icon: '⛰️', title: '戶外岩壁與探險', desc: '面對天然粗糙岩面，考驗耐磨與全方位裝備' }
+                ]
+            },
+            {
+                key: 'protection',
+                pill: '第 2 關 / 4',
+                status: '繩索結 - 八字結',
+                progress: 45,
+                title: '繩索結：重視的保護與緩衝等級？',
+                desc: '打好八字結確認雙重保護！你最希望獲得哪種安全守護？',
+                svg: `<svg viewBox="0 0 100 100" width="88" height="88">
+                        <path d="M20 50 C20 20, 50 20, 50 50 C50 80, 80 80, 80 50 C80 20, 50 20, 50 50 C50 80, 20 80, 20 50 Z"
+                              fill="none" stroke="#8AC926" stroke-width="12" stroke-linecap="round"/>
+                        <path d="M20 50 C20 20, 50 20, 50 50 C50 80, 80 80, 80 50 C80 20, 50 20, 50 50 C50 80, 20 80, 20 50 Z"
+                              fill="none" stroke="#2B2118" stroke-width="2.5" stroke-linecap="round"/>
+                      </svg>`,
+                options: [
+                    { value: 'basic', icon: '🛡️', title: '基礎防墜與穩定', desc: '簡單直覺、穩固防呆，剛入門也能超放心' },
+                    { value: 'absorb', icon: '⚡', title: '進階高空緩衝吸震', desc: '需要專業撕裂式緩衝包來吸收意外墜落衝擊' },
+                    { value: 'agile', icon: '🪶', title: '靈活輕量好操作', desc: '重視快速扣鎖與裝備輕量化，行動更流暢' }
+                ]
+            },
+            {
+                key: 'body',
+                pill: '第 3 關 / 4',
+                status: '攀爬中 - 上升！',
+                progress: 70,
+                title: '攀爬中：哪個部位最需要強化？',
+                desc: '努力向上攀爬中！目前哪個部位最需要護具的貼心支援？',
+                svg: `<svg viewBox="0 0 100 100" width="88" height="88">
+                        <line x1="50" y1="8" x2="50" y2="92" stroke="#8AC926" stroke-width="7" stroke-linecap="round"/>
+                        <circle cx="50" cy="40" r="15" fill="#FFE0BD" stroke="#2B2118" stroke-width="3.5"/>
+                        <path d="M33 36 C33 18, 67 18, 67 36 Z" fill="#FFD13B" stroke="#2B2118" stroke-width="3.5"/>
+                        <rect x="37" y="55" width="26" height="22" rx="6" fill="#4A5D6A" stroke="#2B2118" stroke-width="3.5"/>
+                      </svg>`,
+                options: [
+                    { value: 'waist', icon: '🪢', title: '腰部與大腿長期承重', desc: '希望腰腿墊夠厚實透氣，久掛也不會勒痛' },
+                    { value: 'knee', icon: '🦵', title: '膝蓋關節防撞耐磨', desc: '容易頂到或摩擦岩壁，需要立體防撞護膝' },
+                    { value: 'hand', icon: '🔗', title: '雙手連接與防滑扣具', desc: '想要大開口、好轉動且防誤開的優質鉤環' }
+                ]
+            },
+            {
+                key: 'style',
+                pill: '第 4 關 / 4',
+                status: '登頂前最後一步！',
+                progress: 90,
+                title: '登頂！喜歡的裝備風格與預算？',
+                desc: '終點就在眼前！最後告訴我們你偏好的裝備取向：',
+                svg: `<svg viewBox="0 0 100 100" width="88" height="88">
+                        <path d="M50 14 L60 38 L86 40 L66 58 L72 84 L50 70 L28 84 L34 58 L14 40 L40 38 Z"
+                              fill="#FFD13B" stroke="#2B2118" stroke-width="4" stroke-linejoin="round"/>
+                      </svg>`,
+                options: [
+                    { value: 'pro', icon: '👑', title: '專業頂規一次到位', desc: '直上國際大廠頂規配置，安全性滿分！' },
+                    { value: 'value', icon: '💎', title: '高 CP 值入門首選', desc: '實用耐用好上手，輕鬆開啟攀登冒險' },
+                    { value: 'light', icon: '💨', title: '輕量化透氣舒適', desc: '追求極致輕盈與排汗，攀爬整天都輕鬆' }
+                ]
+            }
+        ];
+
+        // === 狀態管理 ===
+        let currentStageIdx = -1;
+        let answers = {};
+        let bagIds = new Set();
+
+        const gameBody = document.getElementById('gameBody');
+        const ropeFill = document.getElementById('ropeFill');
+        const climberAvatar = document.getElementById('climberAvatar');
+        const stagePill = document.getElementById('stagePill');
+        const ropeStatusText = document.getElementById('ropeStatusText');
+        const catalogGrid = document.getElementById('catalogGrid');
+        const bagCountEl = document.getElementById('bagCount');
+
+        // === 提示 Toast ===
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        // === 複製文字 (相容 iframe 環境) ===
+        function copyToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('複製失敗，請手動截圖喔！');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // === 切換頂部分頁 ===
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'catalogView') renderCatalog('all');
+            });
+        });
+
+        // === 更新進度條與攀爬小人 ===
+        function updateRope(percent, pillText, statusText) {
+            ropeFill.style.width = percent + '%';
+            climberAvatar.style.left = Math.max(4, Math.min(96, percent)) + '%';
+            stagePill.textContent = pillText;
+            ropeStatusText.textContent = statusText;
+        }
+
+        // === 渲染歡迎畫面 ===
+        function renderStartScreen() {
+            currentStageIdx = -1;
+            updateRope(6, '起點', '準備出發！綁好你的安全裝備');
+            gameBody.innerHTML = `
+                <div class="hero-circle">
+                    <svg viewBox="0 0 100 100" width="90" height="90">
+                        <circle cx="50" cy="56" r="24" fill="#FFE0BD" stroke="#2B2118" stroke-width="4"/>
+                        <path d="M22 46 C22 18, 78 18, 78 46 Z" fill="#FFD13B" stroke="#2B2118" stroke-width="4"/>
+                        <rect x="40" y="26" width="20" height="14" rx="3" fill="#FFF" stroke="#2B2118" stroke-width="2.5"/>
+                        <text x="50" y="37" font-size="11" font-weight="900" text-anchor="middle" fill="#2B2118">8</text>
+                        <circle cx="41" cy="56" r="3" fill="#2B2118"/><circle cx="59" cy="56" r="3" fill="#2B2118"/>
+                        <path d="M41 65 Q50 74 59 65" fill="none" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="game-title">歡迎挑戰！選出你的命定護具</h2>
+                <p class="game-subtitle">
+                    只要完成 4 個超有趣的攀登關卡，<br>
+                    系統就會為你量身推薦最適合的 <strong>專業護具卡牌組合</strong>！
+                </p>
+                <button class="btn-primary" id="startGameBtn">🚀 開始冒險挑戰</button>
+            `;
+            document.getElementById('startGameBtn').addEventListener('click', () => renderStage(0));
+        }
+
+        // === 渲染關卡畫面 ===
+        function renderStage(idx) {
+            currentStageIdx = idx;
+            const s = STAGES[idx];
+            updateRope(s.progress, s.pill, s.status);
+
+            const optsHtml = s.options.map(o => `
+                <button class="opt-card" data-val="${o.value}">
+                    <div class="opt-icon">${o.icon}</div>
+                    <div class="opt-info">
+                        <strong>${o.title}</strong>
+                        <span>${o.desc}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            gameBody.innerHTML = `
+                <div class="hero-circle" style="width:104px;height:104px;margin-bottom:12px;">${s.svg}</div>
+                <h2 class="game-title">${s.title}</h2>
+                <p class="game-subtitle">${s.desc}</p>
+                <div class="options-stack">${optsHtml}</div>
+                ${idx > 0 ? `<button class="btn-ghost" id="prevStageBtn">← 返回上一關</button>` : ''}
+            `;
+
+            gameBody.querySelectorAll('.opt-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    answers[s.key] = btn.dataset.val;
+                    if (idx + 1 < STAGES.length) renderStage(idx + 1);
+                    else renderResultScreen();
+                });
+            });
+
+            const prev = document.getElementById('prevStageBtn');
+            if (prev) prev.addEventListener('click', () => renderStage(idx - 1));
+        }
+
+        // === 根據選擇推薦 3 款裝備 ===
+        function getRecommendations() {
+            const picked = new Set();
+
+            // 1. 依場地或風格挑主吊帶
+            if (answers.scene === 'work' || answers.style === 'pro') {
+                picked.add('petzl-harness');
+            } else {
+                picked.add('breathable-harness');
+            }
+
+            // 2. 依保護等級或部位挑緩衝/護膝/鉤環
+            if (answers.protection === 'absorb' || answers.scene === 'work') {
+                picked.add('petzl-absorber');
+            } else if (answers.body === 'knee' || answers.scene === 'outdoor') {
+                picked.add('knee-pads');
+            }
+
+            // 3. 補滿 3 張精選卡牌 (優先推 CAMP 鉤環)
+            if (picked.size < 3) picked.add('camp-carabiner');
+            if (picked.size < 3) picked.add('knee-pads');
+            if (picked.size < 3) picked.add('petzl-absorber');
+
+            return Array.from(picked).slice(0, 3).map(id => GEAR_ITEMS.find(g => g.id === id));
+        }
+
+        // === 產生裝備卡牌 HTML (圖鑑與結果頁共用) ===
+        function buildGearCardHTML(item) {
+            const rarityClass = item.rarity === 'SSR' ? 'rarity-ssr' : (item.rarity === 'SR' ? 'rarity-sr' : 'rarity-r');
+            const inBag = bagIds.has(item.id);
+            return `
+                <article class="gear-card" data-id="${item.id}">
+                    <div class="card-top-row">
+                        <span class="rarity-badge ${rarityClass}">${item.rarityLabel}</span>
+                        <span class="card-brand">${item.brand}</span>
+                    </div>
+                    <div class="gear-art-box">${item.svg}</div>
+                    <h3 class="gear-name">${item.name}</h3>
+                    <div class="tag-row">
+                        ${item.tags.map(t => `<span class="tag-chip">#${t}</span>`).join('')}
+                    </div>
+                    <div class="stats-box">
+                        <div class="stat-row">
+                            <span class="stat-label">防護</span>
+                            <div class="stat-track"><div class="stat-fill" style="width:${item.stats.def}%;background:#FF595E;"></div></div>
+                            <span class="stat-val">${item.stats.def}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">舒適</span>
+                            <div class="stat-track"><div class="stat-fill" style="width:${item.stats.com}%;background:#8AC926;"></div></div>
+                            <span class="stat-val">${item.stats.com}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">輕量</span>
+                            <div class="stat-track"><div class="stat-fill" style="width:${item.stats.light}%;background:#3B9AB2;"></div></div>
+                            <span class="stat-val">${item.stats.light}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer-btns">
+                        <button class="mini-btn js-detail-btn" data-id="${item.id}">🔍 查看詳情</button>
+                        <button class="mini-btn add-bag ${inBag ? 'in-bag' : ''} js-bag-btn" data-id="${item.id}">
+                            ${inBag ? '✅ 已在袋中' : '➕ 加入清單'}
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // === 渲染登頂結果畫面 ===
+        function renderResultScreen() {
+            updateRope(100, '🎉 成功登頂！', '登頂成功！獲得專屬護具配置單');
+            launchConfetti();
+
+            const recs = getRecommendations();
+            const summaryText = `🧗 我的《攀登安全裝備大挑戰》專屬推薦清單：\n` +
+                recs.map((r, i) => `${i + 1}. ${r.name} (${r.brand})`).join('\n');
+
+            gameBody.innerHTML = `
+                <div class="hero-circle" style="background:#E6F7D4;width:104px;height:104px;margin-bottom:10px;">
+                    <svg viewBox="0 0 100 100" width="84" height="84">
+                        <circle cx="50" cy="54" r="22" fill="#FFE0BD" stroke="#2B2118" stroke-width="4"/>
+                        <path d="M24 44 C24 18, 76 18, 76 44 Z" fill="#FFD13B" stroke="#2B2118" stroke-width="4"/>
+                        <circle cx="42" cy="54" r="3" fill="#2B2118"/><circle cx="58" cy="54" r="3" fill="#2B2118"/>
+                        <path d="M40 62 Q50 75 60 62 Z" fill="#FF595E" stroke="#2B2118" stroke-width="2.5"/>
+                        <path d="M16 28 L24 18 M84 28 L76 18 M50 6 L50 15" stroke="#FF7A29" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="game-title">🎉 登頂成功！你的專屬護具卡牌</h2>
+                <p class="game-subtitle" style="margin-bottom:6px;">點擊卡牌可查看完整故事與保養撇步，或一鍵加入裝備袋！</p>
+                <div class="rec-grid">${recs.map(buildGearCardHTML).join('')}</div>
+                <div class="action-dual-group">
+                    <button type="button" class="btn-primary" id="resultOrderBtn">🛒 開始搶購訂單</button>
+                    <button type="button" class="btn-primary btn-yellow" id="resultContactBtn">📩 請留下聯繫方式</button>
+                </div>
+                <div id="resultFormHost" style="width:100%;"></div>
+                <div class="result-actions" style="margin-top:14px;">
+                    <button class="btn-primary btn-green" id="copyRecBtn">📋 一鍵複製推薦清單</button>
+                    <button class="btn-primary" id="restartBtn">↻ 重新挑戰</button>
+                </div>
+            `;
+
+            bindGearCardEvents(gameBody);
+            document.getElementById('copyRecBtn').addEventListener('click', () => copyToClipboard(summaryText, '✅ 已複製推薦裝備清單！'));
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                answers = {};
+                renderStartScreen();
+            });
+            const gearListText = recs.map(r => `${r.name} x1`).join('、');
+            document.getElementById('resultOrderBtn').addEventListener('click', () => openSharedOrderForm('resultFormHost', '搶購訂單', gearListText));
+            document.getElementById('resultContactBtn').addEventListener('click', () => openSharedOrderForm('resultFormHost', '聯繫諮詢', gearListText));
+        }
+
+        // === 渲染生動護具型錄圖鑑 ===
+        function renderCatalog(filter) {
+            const list = filter === 'all' ? GEAR_ITEMS : GEAR_ITEMS.filter(g => g.category === filter);
+            catalogGrid.innerHTML = list.map(buildGearCardHTML).join('');
+            bindGearCardEvents(catalogGrid);
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderCatalog(btn.dataset.filter);
+            });
+        });
+
+        // === 綁定卡牌互動 (查看詳情 / 加入裝備袋) ===
+        function bindGearCardEvents(container) {
+            container.querySelectorAll('.js-detail-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDetailModal(btn.dataset.id);
+                });
+            });
+            container.querySelectorAll('.js-bag-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleBag(btn.dataset.id);
+                });
+            });
+            container.querySelectorAll('.gear-card').forEach(card => {
+                card.addEventListener('click', () => openDetailModal(card.dataset.id));
+            });
+        }
+
+        // === 裝備袋增減 ===
+        function toggleBag(id) {
+            const item = GEAR_ITEMS.find(g => g.id === id);
+            if (bagIds.has(id)) {
+                bagIds.delete(id);
+                showToast(`已移除：${item.name}`);
+            } else {
+                bagIds.add(id);
+                showToast(`🎒 已加入裝備袋：${item.name}`);
+            }
+            bagCountEl.textContent = bagIds.size;
+            refreshAllBagButtons();
+        }
+
+        function refreshAllBagButtons() {
+            document.querySelectorAll('.js-bag-btn').forEach(btn => {
+                const inBag = bagIds.has(btn.dataset.id);
+                btn.classList.toggle('in-bag', inBag);
+                btn.textContent = inBag ? '✅ 已在袋中' : '➕ 加入清單';
+            });
+        }
+
+        // === 開啟裝備詳情彈窗 ===
+        function openDetailModal(id) {
+            const item = GEAR_ITEMS.find(g => g.id === id);
+            const inBag = bagIds.has(id);
+            const modal = document.getElementById('detailModal');
+            document.getElementById('detailModalContent').innerHTML = `
+                <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+                <div class="card-top-row" style="padding-right:42px;margin-bottom:10px;">
+                    <span class="rarity-badge ${item.rarity === 'SSR' ? 'rarity-ssr' : (item.rarity === 'SR' ? 'rarity-sr' : 'rarity-r')}">${item.rarityLabel}</span>
+                    <span class="card-brand">${item.brand}</span>
+                </div>
+                <div class="gear-art-box" style="height:170px;margin-bottom:12px;">${item.svg}</div>
+                <h2 style="font-size:1.3rem;font-weight:900;margin-bottom:6px;">${item.name}</h2>
+                <div class="tag-row" style="margin-bottom:10px;">${item.tags.map(t => `<span class="tag-chip">#${t}</span>`).join('')}</div>
+                <div class="stats-box">
+                    <div class="stat-row"><span class="stat-label">防護</span><div class="stat-track"><div class="stat-fill" style="width:${item.stats.def}%;background:#FF595E;"></div></div><span class="stat-val">${item.stats.def}</span></div>
+                    <div class="stat-row"><span class="stat-label">舒適</span><div class="stat-track"><div class="stat-fill" style="width:${item.stats.com}%;background:#8AC926;"></div></div><span class="stat-val">${item.stats.com}</span></div>
+                    <div class="stat-row"><span class="stat-label">輕量</span><div class="stat-track"><div class="stat-fill" style="width:${item.stats.light}%;background:#3B9AB2;"></div></div><span class="stat-val">${item.stats.light}</span></div>
+                </div>
+                <div class="modal-section"><h4>✨ 裝備亮點故事</h4><p>${item.story}</p></div>
+                <div class="modal-section"><h4>🎯 最適合對象</h4><p>${item.audience}</p></div>
+                <div class="modal-section"><h4>🧼 保養小撇步</h4><p>${item.care}</p></div>
+                <button class="btn-primary ${inBag ? 'btn-green' : ''}" style="width:100%;margin-top:14px;" id="modalBagBtn">
+                    ${inBag ? '✅ 已在我的裝備袋（點擊移除）' : '➕ 加入我的裝備清單'}
+                </button>
+            `;
+            document.getElementById('modalBagBtn').addEventListener('click', () => {
+                toggleBag(id);
+                openDetailModal(id);
+            });
+            modal.classList.add('open');
+        }
+
+        // === 開啟我的裝備袋 ===
+        document.getElementById('openBagBtn').addEventListener('click', () => {
+            const modal = document.getElementById('bagModal');
+            const items = Array.from(bagIds).map(id => GEAR_ITEMS.find(g => g.id === id));
+            const listHtml = items.length === 0
+                ? `<div class="modal-section" style="text-align:center;">裝備袋目前空空的喔！<br>快去玩小遊戲或逛逛圖鑑加入護具吧 🧗</div>`
+                : items.map(it => `
+                    <div class="modal-section" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <div><strong>${it.name}</strong><br><small style="color:#5C4E44;">${it.brand} • ${it.tags.join(' / ')}</small></div>
+                        <button class="mini-btn" style="flex:0 0 auto;background:#FF595E;color:#fff;" onclick="toggleBag('${it.id}');document.getElementById('openBagBtn').click();">移除</button>
+                    </div>
+                  `).join('');
+
+            document.getElementById('bagModalContent').innerHTML = `
+                <button class="modal-close" onclick="closeModal('bagModal')">✕</button>
+                <h2 style="font-size:1.3rem;font-weight:900;margin-bottom:8px;">🎒 我的裝備袋（${items.length} 件）</h2>
+                ${listHtml}
+                ${items.length > 0 ? `
+                    <div class="action-dual-group">
+                        <button type="button" class="btn-primary" id="bagOrderBtn">🛒 開始搶購訂單</button>
+                        <button type="button" class="btn-primary btn-yellow" id="bagContactBtn">📩 請留下聯繫方式</button>
+                    </div>
+                    <div id="bagFormHost" style="width:100%;"></div>
+                    <button class="btn-primary btn-green" style="width:100%;margin-top:12px;" id="copyBagBtn">📋 一鍵複製詢問店家</button>
+                ` : ''}
+            `;
+            const copyBtn = document.getElementById('copyBagBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    const txt = `您好！我想詢問以下攀登護具清單：\n` + items.map((it, i) => `${i + 1}. ${it.name} (${it.brand})`).join('\n');
+                    copyToClipboard(txt, '✅ 已複製清單，可直接貼給店家詢問！');
+                });
+            }
+            const bagOrderBtn = document.getElementById('bagOrderBtn');
+            const bagContactBtn = document.getElementById('bagContactBtn');
+            const bagGearText = items.map(it => `${it.name} x1`).join('、');
+            if (bagOrderBtn) bagOrderBtn.addEventListener('click', () => openSharedOrderForm('bagFormHost', '搶購訂單', bagGearText));
+            if (bagContactBtn) bagContactBtn.addEventListener('click', () => openSharedOrderForm('bagFormHost', '聯繫諮詢', bagGearText));
+            modal.classList.add('open');
+        });
+
+        // === 共用聯繫表單（動態展開 + 寫入 Google 試算表） ===
+        function openSharedOrderForm(hostId, actionType, gearSummary) {
+            const host = document.getElementById(hostId);
+            if (!host) return;
+            const titleText = actionType === '搶購訂單' ? '🛒 填寫搶購訂單' : '📩 請留下您的聯繫方式';
+            host.innerHTML = `
+                <form class="order-form-box open" id="orderForm">
+                    <h3>${titleText}</h3>
+                    <input type="hidden" id="actionType" value="${actionType}">
+                    <div class="form-field">
+                        <label for="custName">姓名 *</label>
+                        <input type="text" id="custName" placeholder="請輸入您的姓名" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="custPhone">行動電話號碼 *</label>
+                        <input type="tel" id="custPhone" placeholder="例如：0912345678" pattern="09\\d{8}" title="請輸入 09 開頭的 10 碼台灣行動電話號碼" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="custEmail">電子信箱（選填）</label>
+                        <input type="email" id="custEmail" placeholder="example@mail.com">
+                    </div>
+                    <button type="submit" class="btn-primary btn-green" id="submitOrderBtn" style="width:100%;">確認送出</button>
+                </form>
+            `;
+            host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            const form = host.querySelector('#orderForm');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('#submitOrderBtn');
+                btn.disabled = true;
+                btn.textContent = '資料傳送中...';
+
+                const orderData = {
+                    name: form.querySelector('#custName').value.trim(),
+                    phone: form.querySelector('#custPhone').value.trim(),
+                    email: form.querySelector('#custEmail').value.trim(),
+                    gear: gearSummary,
+                    note: form.querySelector('#actionType').value
+                };
+
+                try {
+                    const res = await fetch(GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(orderData)
+                    });
+                    const result = await res.json();
+                    if (result.status === 'success') {
+                        showToast('✅ 已收到您的資料，我們會盡快與您聯繫！');
+                        form.reset();
+                    } else {
+                        showToast('⚠️ 寫入失敗：' + (result.message || '請稍後再試'));
+                    }
+                } catch (err) {
+                    showToast('⚠️ 系統忙碌中，請稍後再試');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '確認送出';
+                }
+            });
+        }
+
+        function showPreviewModal(orderData) {
+            const modal = document.getElementById('previewModal');
+            document.getElementById('previewModalContent').innerHTML = `
+                <button class="modal-close" onclick="closeModal('previewModal')">✕</button>
+                <h2 style="font-size:1.25rem;font-weight:900;margin-bottom:8px;">🎉 模擬送出成功！（預覽模式）</h2>
+                <p style="font-size:0.9rem;color:#5C4E44;line-height:1.5;">
+                    偵測到尚未替換真實 <code>GAS_URL</code>，以下為即將透過 POST（<code>text/plain</code>）寫入 Google 試算表的 JSON 資料：
+                </p>
+                <div class="preview-json">${JSON.stringify(orderData, null, 2)}</div>
+                <button class="btn-primary btn-green" style="width:100%;margin-top:14px;" onclick="closeModal('previewModal')">我知道了！</button>
+            `;
+            modal.classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        // 點擊遮罩關閉彈窗
+        document.querySelectorAll('.modal-backdrop').forEach(bd => {
+            bd.addEventListener('click', (e) => {
+                if (e.target === bd) bd.classList.remove('open');
+            });
+        });
+
+        // === 滿版 Canvas 彩帶慶祝特效 ===
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#FFD13B', '#8AC926', '#FF7A29', '#3B9AB2', '#FF595E'];
+            const pieces = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                vy: 3 + Math.random() * 4,
+                vx: (Math.random() - 0.5) * 3,
+                rot: Math.random() * 360,
+                vr: (Math.random() - 0.5) * 8,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 180) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        // === 啟動 ===
+        renderStartScreen();
+        renderCatalog('all');
+    </script>
+</body>
+</html>
